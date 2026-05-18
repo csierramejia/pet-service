@@ -1,0 +1,47 @@
+micronaut:
+  application:
+    name: pet-service
+  server:
+    port: 8080
+  router:
+    static-resources:
+      swagger:
+        paths: classpath:META-INF/swagger
+        mapping: /swagger/**
+      swagger-ui:
+        paths: classpath:META-INF/swagger/views/swagger-ui
+        mapping: /swagger-ui/**
+
+# MongoDB connection — defaults match docker-compose in petshub-infra
+mongodb:
+  uri: ${MONGO_URI:`mongodb://admin:admin123@localhost:27017/?authSource=admin`}
+  package-names:
+    - com.petshub.pet.domain
+
+petshub:
+  mongo:
+    database: ${MONGO_DATABASE:petshub}
+
+# Kafka producer — uses EXTERNAL listener when running outside Docker,
+# override with KAFKA_BOOTSTRAP_SERVERS=kafka:29092 when running in the same docker network
+kafka:
+  bootstrap:
+    servers: ${KAFKA_BOOTSTRAP_SERVERS:`localhost:9092`}
+  producers:
+    pet-event-producer:
+      key.serializer: org.apache.kafka.common.serialization.StringSerializer
+      value.serializer: com.petshub.pet.kafka.JsonSerializer
+
+endpoints:
+  health:
+    enabled: true
+    sensitive: false
+  info:
+    enabled: true
+    sensitive: false
+
+logger:
+  levels:
+    com.petshub: DEBUG
+    io.micronaut.kafka: INFO
+    org.mongodb.driver: WARN
